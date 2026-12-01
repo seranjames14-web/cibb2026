@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<metacharset="utf-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,9 +24,7 @@
     padding-bottom: calc(86px + env(safe-area-inset-bottom));
   }
   header {
-  position: sticky; top: 0; z-index: 10;
-background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
-            url("https://images.pexels.com/photos/14020705/pexels-photo-14020705.jpeg") center/cover no-repeat;
+    position: sticky; top: 0; z-index: 10; background: var(--navy); color: #FFFFFF;
     padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
     border-bottom: 3px solid var(--orange);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -48,6 +46,11 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
     margin-bottom: 12px;
   }
   .stack { display: flex; flex-direction: column; gap: 10px; }
+  .deal-wrap { display: flex; gap: 12px; align-items: center; }
+  .deal-thumb {
+    width: 68px; height: 68px; border-radius: 12px; object-fit: cover;
+    flex-shrink: 0; border: 1px solid var(--line); background: var(--bg);
+  }
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .product { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0; }
@@ -55,10 +58,12 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
   .product .desc { color: var(--steel); font-size: 12px; min-height: 32px; line-height: 1.4; }
   .product .price { margin: 10px 0; font-size: 16px; font-weight: 800; color: var(--navy); }
   .badge {
-    display: inline-block; padding: 4px 9px; border-radius: 999px;
-    font-size: 11px; font-weight: 700; background: #FFF3E6; color: var(--orange-dark);
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; background: #FFF3E6; color: var(--orange-dark);
   }
   .badge.staff { background: var(--orange); color: #FFFFFF; }
+  .badge.verified { background: #E6F6EC; color: #18864B; }
+  .badge.assumption { background: #E9F0F7; color: var(--navy); }
   button, a.btn-link {
     font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 10px 14px;
     cursor: pointer; touch-action: manipulation; user-select: none;
@@ -67,6 +72,7 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
     transition: transform .08s ease;
   }
   button:active, .nav-btn:active { transform: scale(0.97); }
+  button:disabled { opacity: .6; cursor: default; }
   button.navy { background: var(--navy); color: #FFFFFF; width: 100%; }
   button.ghost, a.btn-link.ghost { background: transparent; color: var(--navy); border: 1px solid var(--line); }
   header button.ghost {
@@ -81,6 +87,9 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
     padding: 12px; margin-bottom: 10px; color: var(--navy);
     background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px;
   }
+  .chat-msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+  .chat-user { background: var(--navy); color: #FFFFFF; align-self: flex-end; max-width: 88%; }
+  .chat-ai { background: var(--bg); color: var(--navy); border: 1px solid var(--line); }
   .cart-row {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line);
@@ -127,7 +136,6 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
   <div class="brand">
     <h1>CIBB</h1>
     <div class="tag">SOURCE. SIMPLIFY. SMILE.</div>
-    <button onclick="window.history.back()">Back</button>
   </div>
   <div class="row">
     <span id="role-badge" class="badge staff hidden"></span>
@@ -149,7 +157,6 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
   <!-- 1. HOME -->
   <section id="view-home">
     <div class="hero">
-      
       <h2>China → Tamil Nadu Direct Sourcing</h2>
       <p>Verified factories, shared container MOQs, and Chennai port clearance in one place.</p>
       <div class="row">
@@ -173,23 +180,35 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
     <div id="cart" class="card"><div class="muted">Login to use your cart.</div></div>
   </section>
 
-  <!-- 4. 3-TAP SOURCING RFQ -->
+  <!-- 4. AI SOURCING ASSISTANT + EDITABLE RFQ FORM -->
   <section id="view-source" class="hidden">
     <div class="card">
-      <h2 style="margin-top:0">3-Tap Sourcing Request</h2>
-      <p class="muted" style="margin-top:0">Need an unlisted China material? Send specs directly to a CIBB Sourcing Manager.</p>
+      <h2 style="margin-top:0">CIBB AI Sourcing Assistant</h2>
+      <div id="ai-chat-log" class="stack" style="margin-bottom:10px">
+        <div class="muted">Ask for China → Chennai landed costs or help drafting an RFQ.</div>
+      </div>
+      <div id="ai-cost-box" class="card hidden" style="background:#F4F7FA;margin-bottom:10px"></div>
+      <div class="row">
+        <input id="ai-prompt" type="text" placeholder="e.g., 2000 sq.ft Foshan tiles to Chennai" style="margin-bottom:0;flex:1">
+        <button id="btn-ask-ai" data-action="ask-ai">Ask AI</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Review & Submit Sourcing Request</h2>
+      <p class="muted" style="margin-top:0">AI drafts auto-fill below—review or edit before submitting.</p>
       <select id="rfq-category">
-        <option value="Tiles & Stone">1. Tiles, Granite & Porcelain</option>
-        <option value="Sanitaryware & Fittings">1. Sanitaryware & Bath Fittings</option>
-        <option value="LED & Electrical">1. Commercial LED & Electrical</option>
-        <option value="Hardware & Aluminum">1. Architectural Hardware & UPVC</option>
-        <option value="Machinery & Tools">1. Construction Machinery & Tools</option>
+        <option value="Tiles & Stone">Tiles, Granite & Porcelain</option>
+        <option value="Sanitaryware & Fittings">Sanitaryware & Bath Fittings</option>
+        <option value="LED & Electrical">Commercial LED & Electrical</option>
+        <option value="Hardware & Aluminum">Architectural Hardware & UPVC</option>
+        <option value="Machinery & Tools">Construction Machinery & Tools</option>
       </select>
-      <input id="rfq-title" type="text" placeholder="2. Item name & spec (e.g., 600×1200mm Tiles)">
-      <input id="rfq-qty" type="number" min="1" placeholder="3. Quantity (sq.ft / units)">
+      <input id="rfq-title" type="text" placeholder="Item name & spec (e.g., 600×1200mm Tiles)">
+      <input id="rfq-qty" type="number" min="1" placeholder="Quantity (sq.ft / units)">
       <input id="rfq-budget" type="number" min="1" placeholder="Target budget in ₹ (INR)">
       <textarea id="rfq-notes" rows="2" placeholder="Delivery city (Chennai / Coimbatore) & BIS notes"></textarea>
-      <button class="navy" data-action="submit-rfq">Submit Request</button>
+      <button class="navy" data-action="submit-rfq">Approve & Submit Request</button>
     </div>
   </section>
 
@@ -208,6 +227,7 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
       <input id="adm-h-cat" type="text" placeholder="Category (e.g., Tiles & Stone)">
       <input id="adm-h-moq" type="text" placeholder="MOQ (e.g., MOQ: 500 sq.ft)">
       <input id="adm-h-price" type="number" placeholder="Est. Price ₹">
+      <input id="adm-h-img" type="url" placeholder="Image URL (optional)">
       <button class="navy" data-action="add-highlight">Post Deal to Home</button>
     </div>
 
@@ -216,6 +236,7 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
       <input id="adm-p-name" type="text" placeholder="Product name">
       <input id="adm-p-desc" type="text" placeholder="Specs / unit">
       <input id="adm-p-price" type="number" placeholder="Price ₹">
+      <input id="adm-p-img" type="url" placeholder="Image URL (optional)">
       <button class="navy" data-action="add-product">Add to Catalog</button>
     </div>
 
@@ -240,16 +261,12 @@ background: linear-gradient(rgba(27,54,93,.8), rgba(27,54,93,.8)),
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = "https://gkmfyxxrrriwbolanehh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_JpJkmj_GiOyoXS1ODG3S_A_nhgpOPLw";
-
-
-
 const STAFF_ROLES = new Set(["cibb_admin", "sourcing_manager", "compliance_officer"]);
 
-const state = { user: null, role: "buyer", highlights: [], products: [], cart: [], rfqs: [] };
+const state = { user: null, role: "buyer", highlights: [], products: [], cart: [], rfqs: [], convId: null };
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -264,7 +281,8 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+if (!db) $("highlights").innerHTML = '<div class="card muted">Unable to connect right now. Please refresh.</div>';
 
 function switchTab(name) {
   ["home", "catalog", "cart", "source", "admin"].forEach((t) => {
@@ -283,15 +301,20 @@ function renderHighlights() {
   if (!state.highlights.length) { box.innerHTML = '<div class="card muted">No live deals yet.</div>'; return; }
   box.innerHTML = state.highlights.map((h) => `
     <div class="card" style="margin-bottom:0">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
-        <span class="badge">${esc(h.badge)}</span>
-        <span class="muted">${esc(h.category)}</span>
-      </div>
-      <div style="font-weight:800;font-size:15px;margin-bottom:4px">${esc(h.title)}</div>
-      <div class="muted" style="margin-bottom:8px">${esc(h.subtitle)}</div>
-      <div class="row" style="justify-content:space-between">
-        <span style="font-weight:800;font-size:16px">${money(h.est_price_inr)}</span>
-        <span class="muted">${esc(h.moq_label)}</span>
+      <div class="deal-wrap">
+        ${h.image_url ? `<img class="deal-thumb" src="${esc(h.image_url)}" alt="${esc(h.title)}">` : ""}
+        <div style="flex:1;min-width:0">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px">
+            <span class="badge">${esc(h.badge)}</span>
+            <span class="muted">${esc(h.category)}</span>
+          </div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:3px">${esc(h.title)}</div>
+          <div class="muted" style="margin-bottom:6px">${esc(h.subtitle)}</div>
+          <div class="row" style="justify-content:space-between">
+            <span style="font-weight:800;font-size:16px">${money(h.est_price_inr)}</span>
+            <span class="muted">${esc(h.moq_label)}</span>
+          </div>
+        </div>
       </div>
     </div>`).join("");
 }
@@ -303,6 +326,7 @@ function renderProducts() {
   box.innerHTML = state.products.map((p) => `
     <div class="card product">
       <div>
+        ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" style="width:100%;height:110px;object-fit:cover;border-radius:10px;margin-bottom:8px">` : ""}
         <div class="name">${esc(p.name)}</div>
         <div class="desc">${esc(p.description)}</div>
       </div>
@@ -368,35 +392,106 @@ function renderAdminRfqs() {
     </div>`).join("");
 }
 
+function formatTrustTags(text) {
+  return esc(text)
+    .replace(/\[VERIFIED DATA\]/g, '<span class="badge verified">[VERIFIED DATA]</span>')
+    .replace(/\[ESTIMATE\]/g, '<span class="badge">[ESTIMATE]</span>')
+    .replace(/\[ASSUMPTION\]/g, '<span class="badge assumption">[ASSUMPTION]</span>');
+}
+
+async function askAssistant() {
+  if (!state.user) { $("auth-box").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Please login first"); return; }
+  const msg = $("ai-prompt").value.trim();
+  if (!msg) return;
+
+  const btn = $("btn-ask-ai");
+  btn.disabled = true;
+  btn.textContent = "Thinking…";
+  $("ai-chat-log").innerHTML += `<div class="chat-msg chat-user">${esc(msg)}</div>`;
+  $("ai-prompt").value = "";
+
+  try {
+    const { data, error } = await db.functions.invoke("sourcing-assistant", {
+      body: { message: msg, conversation_id: state.convId }
+    });
+    if (error || !data?.reply) {
+      toast(data?.error || "Assistant unavailable right now.");
+      return;
+    }
+    state.convId = data.conversation_id || state.convId;
+    $("ai-chat-log").innerHTML += `<div class="chat-msg chat-ai">${formatTrustTags(data.reply)}</div>`;
+
+    if (data.cost_breakdown && Number(data.cost_breakdown.total_landed_inr) > 0) {
+      const c = data.cost_breakdown;
+      $("ai-cost-box").innerHTML = `
+        <div style="font-weight:800;margin-bottom:4px">Est. Chennai Landed Cost</div>
+        <div class="muted">FOB: ${money(c.fob_inr)} • Freight: ${money(c.freight_inr)} • Duty & IGST: ${money(c.duty_igst_inr)}</div>
+        <div style="font-weight:800;margin-top:4px">Total: ${money(c.total_landed_inr)}</div>`;
+      $("ai-cost-box").classList.remove("hidden");
+    }
+
+    if (data.rfq_draft?.title) {
+      const d = data.rfq_draft;
+      if (d.category) $("rfq-category").value = d.category;
+      $("rfq-title").value = d.title || "";
+      $("rfq-qty").value = d.quantity || "";
+      $("rfq-budget").value = d.target_budget_inr || "";
+      $("rfq-notes").value = d.notes || "";
+      toast("RFQ draft filled below — review & submit");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Ask AI";
+  }
+}
+
 async function loadHighlights() {
-  const { data } = await db.from("home_highlights").select("*").eq("is_active", true).order("sort_order");
-  state.highlights = data || [];
-  renderHighlights();
+  if (!db) return;
+  try {
+    const { data, error } = await db
+      .from("home_highlights").select("*").eq("is_active", true).order("sort_order", { ascending: true });
+    if (error) { $("highlights").innerHTML = '<div class="card muted">Unable to load deals right now. Please refresh.</div>'; return; }
+    state.highlights = data || [];
+    renderHighlights();
+  } catch {
+    $("highlights").innerHTML = '<div class="card muted">Unable to load deals right now. Please refresh.</div>';
+  }
 }
+
 async function loadProducts() {
-  const { data } = await db.from("products").select("*").order("id");
-  state.products = data || [];
-  renderProducts();
+  if (!db) return;
+  try {
+    const { data, error } = await db.from("products").select("*").order("id");
+    if (error) { $("products").innerHTML = '<div class="card muted">Unable to load products right now. Please refresh.</div>'; return; }
+    state.products = data || [];
+    renderProducts();
+  } catch {
+    $("products").innerHTML = '<div class="card muted">Unable to load products right now. Please refresh.</div>';
+  }
 }
+
 async function loadRole() {
-  if (!state.user) { state.role = "buyer"; renderAuth(); return; }
+  if (!db || !state.user) { state.role = "buyer"; renderAuth(); return; }
   const { data } = await db.from("profiles").select("role").eq("id", state.user.id).maybeSingle();
   state.role = data && data.role ? data.role : "buyer";
   renderAuth();
 }
+
 async function loadCart() {
-  if (!state.user) { state.cart = []; renderCart(); return; }
-  const { data } = await db.from("cart_items").select("id, quantity, product_id, products(name, price)").order("id");
+  if (!db || !state.user) { state.cart = []; renderCart(); return; }
+  const { data, error } = await db.from("cart_items").select("id, quantity, product_id, products(name, price)").order("id");
+  if (error) { toast("Could not load cart. Please refresh."); return; }
   state.cart = (data || []).map((r) => ({
     id: r.id, product_id: r.product_id, quantity: r.quantity,
     name: r.products ? r.products.name : "(removed)", price: r.products ? r.products.price : 0
   }));
   renderCart();
 }
+
 async function loadAdminRfqs() {
-  if (!STAFF_ROLES.has(state.role)) return;
+  if (!db || !STAFF_ROLES.has(state.role)) return;
   const { data, error } = await db.from("rfqs").select("*").order("created_at", { ascending: false });
-  if (error) { toast(error.message); return; }
+  if (error) { toast("Could not load RFQs."); return; }
   state.rfqs = data || [];
   renderAdminRfqs();
 }
@@ -407,10 +502,11 @@ async function addToCart(productId) {
   const { error } = existing
     ? await db.from("cart_items").update({ quantity: existing.quantity + 1 }).eq("id", existing.id)
     : await db.from("cart_items").insert({ product_id: Number(productId), quantity: 1 });
-  if (error) { toast(error.message); return; }
+  if (error) { toast("Could not add to cart."); return; }
   toast("Added to cart");
   await loadCart();
 }
+
 async function changeQty(id, delta) {
   const item = state.cart.find((c) => String(c.id) === String(id));
   if (!item) return;
@@ -419,12 +515,16 @@ async function changeQty(id, delta) {
   await db.from("cart_items").update({ quantity: next }).eq("id", item.id);
   await loadCart();
 }
+
 async function removeItem(id) {
   await db.from("cart_items").delete().eq("id", id);
   await loadCart();
 }
+
+let lastRfqAt = 0;
 async function submitRfq() {
   if (!state.user) { $("auth-box").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Login first"); return; }
+  if (Date.now() - lastRfqAt < 10000) { toast("Please wait a few seconds before sending another request"); return; }
   const title = $("rfq-title").value.trim();
   const quantity = Number($("rfq-qty").value);
   if (!title || quantity < 1) { toast("Enter item name and quantity"); return; }
@@ -432,37 +532,43 @@ async function submitRfq() {
     buyer_id: state.user.id, category: $("rfq-category").value, title, quantity,
     target_budget_inr: Number($("rfq-budget").value || 0), notes: $("rfq-notes").value.trim(), status: "open"
   });
-  if (error) { toast(error.message); return; }
+  if (error) { toast("Could not submit request. Please try again."); return; }
+  lastRfqAt = Date.now();
   $("rfq-title").value = ""; $("rfq-qty").value = ""; $("rfq-budget").value = ""; $("rfq-notes").value = "";
   toast("Sourcing request sent!");
 }
+
 async function addHighlight() {
   const title = $("adm-h-title").value.trim();
   const category = $("adm-h-cat").value.trim() || "Construction";
   const moq_label = $("adm-h-moq").value.trim() || "MOQ: 100 units";
   const est_price_inr = Number($("adm-h-price").value || 0);
+  const image_url = $("adm-h-img").value.trim() || null;
   if (!title) { toast("Enter deal title"); return; }
   const { error } = await db.from("home_highlights").insert({
-    title, subtitle: $("adm-h-sub").value.trim(), category, moq_label, est_price_inr, is_active: true
+    title, subtitle: $("adm-h-sub").value.trim(), category, moq_label, est_price_inr, image_url, is_active: true
   });
-  if (error) { toast(error.message); return; }
-  $("adm-h-title").value = ""; $("adm-h-sub").value = ""; $("adm-h-cat").value = ""; $("adm-h-moq").value = ""; $("adm-h-price").value = "";
+  if (error) { toast("Could not post deal."); return; }
+  $("adm-h-title").value = ""; $("adm-h-sub").value = ""; $("adm-h-cat").value = ""; $("adm-h-moq").value = ""; $("adm-h-price").value = ""; $("adm-h-img").value = "";
   toast("Deal posted to Home!");
   await loadHighlights();
 }
+
 async function addProduct() {
   const name = $("adm-p-name").value.trim();
   const price = Number($("adm-p-price").value || 0);
+  const image_url = $("adm-p-img").value.trim() || null;
   if (!name || price <= 0) { toast("Enter product name and price"); return; }
-  const { error } = await db.from("products").insert({ name, description: $("adm-p-desc").value.trim(), price });
-  if (error) { toast(error.message); return; }
-  $("adm-p-name").value = ""; $("adm-p-desc").value = ""; $("adm-p-price").value = "";
+  const { error } = await db.from("products").insert({ name, description: $("adm-p-desc").value.trim(), price, image_url });
+  if (error) { toast("Could not add product."); return; }
+  $("adm-p-name").value = ""; $("adm-p-desc").value = ""; $("adm-p-price").value = ""; $("adm-p-img").value = "";
   toast("Product added to Catalog!");
   await loadProducts();
 }
+
 async function updateRfqStatus(id, status) {
   const { error } = await db.from("rfqs").update({ status }).eq("id", id);
-  if (error) { toast(error.message); return; }
+  if (error) { toast("Could not update status."); return; }
   toast("Updated to " + status);
   await loadAdminRfqs();
 }
@@ -475,12 +581,12 @@ function readCreds() {
 async function signIn() {
   const c = readCreds(); if (!c) return;
   const { error } = await db.auth.signInWithPassword(c);
-  if (error) toast(error.message); else toast("Signed in");
+  if (error) toast("Invalid email or password."); else toast("Signed in");
 }
 async function signUp() {
   const c = readCreds(); if (!c) return;
   const { data, error } = await db.auth.signUp(c);
-  if (error) toast(error.message); else toast(data.session ? "Account created" : "Check email to confirm");
+  if (error) toast("Could not create account."); else toast(data.session ? "Account created" : "Check email to confirm");
 }
 async function signOut() { await db.auth.signOut(); toast("Signed out"); }
 
@@ -498,6 +604,7 @@ document.addEventListener("click", (e) => {
   else if (action === "inc") changeQty(id, 1);
   else if (action === "dec") changeQty(id, -1);
   else if (action === "remove") removeItem(id);
+  else if (action === "ask-ai") askAssistant();
   else if (action === "submit-rfq") submitRfq();
   else if (action === "add-highlight") addHighlight();
   else if (action === "add-product") addProduct();
@@ -505,21 +612,15 @@ document.addEventListener("click", (e) => {
   else if (action === "rfq-status") updateRfqStatus(id, status);
 });
 
-db.auth.onAuthStateChange((_evt, session) => {
-  state.user = session ? session.user : null;
-  renderAuth();
-  setTimeout(() => { loadRole(); loadCart(); }, 0);
-});
-
-loadHighlights();
-loadProducts();
-
-
-
-
-
-
-
+if (db) {
+  db.auth.onAuthStateChange((_evt, session) => {
+    state.user = session ? session.user : null;
+    renderAuth();
+    setTimeout(() => { loadRole(); loadCart(); }, 0);
+  });
+  loadHighlights();
+  loadProducts();
+}
 </script>
 </body>
-
+</html>
